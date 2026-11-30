@@ -136,7 +136,7 @@ def fit_page():
     return f"""<div class="pg"><div class="pad"><h2>출력 후 손질 · 맞춤 확인</h2>
 <p style="font-size:10.5pt">조립 전에 부품마다 한 번씩 끼워 봅니다. 구멍 치수는 설계 값입니다 (mm).</p>
 <table><tr><th>자리</th><th>설계 치수</th><th>확인</th></tr>{t}</table>
-<p class="small" style="margin-top:4mm">브림은 칼로 떼고, 첫 층이 퍼진 턱(코끼리발)은 구멍 입구만 칼로 살짝 다듬습니다. 11번 판 러그 홈의 서포트는 끝까지 깨끗이 (핑거가 지나가는 길).</p></div></div>"""
+<p class="small" style="margin-top:4mm">브림은 칼로 떼고, 첫 층이 퍼진 턱(코끼리발)은 구멍 입구만 칼로 살짝 다듬습니다. 15번 판 러그 홈 안과 잠금판 팔 아래의 서포트는 끝까지 깨끗이 (핑거·잠금판이 지나가는 길). 16~23번 판은 서포트 없이 (20번 포크 브래킷의 20mm 다리는 양끝이 받쳐진 다리라 그대로 출력됨).</p></div></div>"""
 
 def trouble_page():
     rows = [
