@@ -88,7 +88,7 @@ def rules():
 def plates_page():
     rows = ''.join(f"<tr><td>{p['no']}</td><td>{E(p['file'])}</td><td>{E(p['parts'])}</td><td>{E(p['set'])}</td><td>{E(p['time'])}</td><td>{E(p['state'])}</td></tr>" for p in PL)
     return f"""<div class="pg"><div class="pad"><h2>출력 판 목록</h2>
-<p class="small">Cura 프로파일 Normal #5 (층 0.28, 벽 1.6, 위·아래 1.0, 채움 Lines) · 베드 75℃ · 노즐 210℃ · 브림 8mm · 팬 3mm부터 50%. 15~23판 시간·무게는 PrusaSlicer 같은 설정 추정 (기존 판으로 Cura와 5% 안에서 일치 확인).</p>
+<p class="small">Cura 프로파일 Normal #5 (층 0.28, 벽 1.6, 위·아래 1.0, 채움 Lines) · 베드 75℃ · 노즐 210℃ · 브림 8mm · 팬 3mm부터 40% (공중에 쌓는 부분이 많은 15번 판은 출력 중 Tune에서 100%). 15~23판 시간·무게는 PrusaSlicer 같은 설정 추정 (기존 판으로 Cura와 5% 안에서 일치 확인).</p>
 <table><tr><th>번호</th><th>파일</th><th>부품</th><th>설정</th><th>시간 · 무게</th><th>상태</th></tr>{rows}</table></div></div>"""
 
 def parts_page():
