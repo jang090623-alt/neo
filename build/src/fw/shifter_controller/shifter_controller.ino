@@ -7,9 +7,10 @@
 //  - 아이들링: 페달을 떼도 IDLE 만큼 돎. 페달 = 아이들 ~ 최대
 //  - 회전 올라가는 속도: 중립·클러치 밟음 = 빠름, 기어 물림 = 높은 단일수록 느림. 내려갈 때도 서서히
 //  - 시동 꺼짐(엔진 스톨 흉내 + 막힘 보호): 기어 물림 + 클러치 뗌인데 출력축 펄스가 5초 없으면 → 릴레이 끔. 다시 시동 절차
-//  - 게임 속 차 속도(Rx): 클러치 물림이면 실제 출력축 rpm 을 따라가고(최대 변화 CAR_ACC), 클러치 밟음·중립이면 서서히 줄어듦
+//  - 차 속도(Rx): 아두이노가 계산 (차 무게 흉내). 기어 물림이면 페달 쪽으로 천천히 변하고 모터가 그 속도에 맞춰 돎 → 실제 출력축 = 차 속도
+//    클러치 밟음·중립이면 굴러가며 서서히 줄어듦. 다시 물리면 모터가 차 속도에 맞춰 올라가거나 내려감 (변속 후 속도 유지)
 //  - 안전: 비상정지·덮개는 아두이노와 상관없이 릴레이 코일을 끊음. 열리면 시동 꺼짐. 아두이노가 리셋돼도 가속 신호는 풀다운 저항으로 0
-//  - IDLE·RISE·FALL·CAR 값은 초기값 → 실제 모터로 맞추기
+//  - IDLE·RISE·FALL·BRAKE·COAST·FULL_RPM 은 초기값 → 실제 모터로 맞추기
 // 게임과의 약속(축·버튼)
 //   축0(X)=핸들 축1(Y)=가속 축2(Z)=클러치 축3(Rx)=게임 속 차 속도(출력축 rpm 단위 0~2000) 축4(Ry)=브레이크
 //   버튼0~4=1~5단 버튼5=후진 (아무 버튼도 안 눌림=중립) 버튼6=코스 복귀
@@ -43,8 +44,10 @@ const float IDLE = 0.15;                       // 아이들링 = 페달 범위�
 const float RISE_FREE_S = 0.4;                 // 중립·클러치 밟음: 아이들 → 최대 걸리는 시간 (초)
 const float RISE_GEAR_S[6] = {1.0, 1.4, 1.8, 2.2, 2.6, 1.4};   // 기어 물림 1~5단·R
 const float FALL_S = 0.8;                      // 최대 → 아이들 (초)
-const float CAR_ACC = 600.0;                   // 게임 차 속도가 실제 출력축을 따라가는 최대 변화 (rpm/초)
+const float BRAKE_S = 2.0;                     // 기어 물림에서 페달을 뗐을 때 최대 → 아이들 속도 (엔진 브레이크, 초)
 const float COAST_S = 8.0;                     // 클러치 밟음·중립일 때 차 속도가 약 1/3 로 줄어드는 시간 (초)
+const float FULL_RPM[6] = {58, 83, 115, 148, 200, 69};   // 가속 최대일 때 출력축 rpm (12V 무부하 1500rpm 가정 이론값, 계산서 → 실측으로 바꾸기)
+const float SNAP_S = 0.3;                      // 클러치가 물릴 때 모터가 차 속도에 맞춰 가는 시간 (갑자기 튀지 않게)
 
 // ---------- 판단 기준 (0~1023 으로 편 값) ----------
 const int  PEDAL_IDLE = 51;                    // 5% 미만 = 페달 뗌
@@ -65,6 +68,7 @@ int scaled(int raw, int lo, int hi) { return constrain(map(raw, lo, hi, 0, 1023)
 
 void setRelay(bool on) { digitalWrite(RELAY_PIN, (on ^ RELAY_ACTIVE_LOW) ? HIGH : LOW); }
 
+// 차 속도 → 엔진: 기어가 물리면 모터는 차 속도에 맞춰 돎 (실제 차처럼 바퀴가 엔진을 돌림)
 // 가속 신호: c = 0(페달 뗀 전압) ~ 1(끝까지 밟은 전압). 컨트롤러가 받는 전압이 페달 그대로가 되게 분압을 되돌림
 int thrPwm(float c) {
   float raw = PEDAL_MIN + constrain(c, 0.0, 1.0) * (PEDAL_MAX - PEDAL_MIN);
@@ -115,28 +119,38 @@ void loop() {
   bool engaged = inGear && clutch < CLUTCH_FREE;           // 동력이 바퀴까지 감
   // 4) 시동·시동 꺼짐
   bool safetyOk = digitalRead(SAFETY_PIN) == HIGH;
-  if (clutch < CLUTCH_DOWN) startReady = true;
+  if (!safetyOk) { if (st == RUN) st = OFF; startReady = false; }   // 비상정지·덮개 열림: 클러치를 뗐다 다시 밟아야 시동
+  else if (clutch < CLUTCH_DOWN) startReady = true;
   bool startCond = safetyOk && startReady && pedal < PEDAL_IDLE && clutch >= CLUTCH_DOWN;
-  if (!safetyOk && st == RUN) { st = OFF; startReady = false; }   // 비상정지·덮개 열림
   if (st != RUN) {
     if (startCond) { if (startSince == 0) startSince = now; } else startSince = 0;
     if (startSince && now - startSince >= START_MS) { st = RUN; runSince = now; eng = 0.0; startSince = 0; }
   }
   // 시동 꺼짐: 동력이 바퀴까지 가는데(기어 + 클러치 뗌) 출력축 펄스가 JAM_MS 동안 없음 (물린 순간부터 셈)
   if (engaged) { if (engagedSince == 0) engagedSince = now; } else engagedSince = 0;
-  if (st == RUN && engaged && now - engagedSince >= JAM_MS && now - lastMs >= JAM_MS) { st = STALL; startReady = false; }
-  // 5) 엔진 흉내: 목표 = 아이들 + 페달, 정해진 빠르기로만 따라감
-  float target = 0.0;
-  if (st == RUN && now - runSince >= SPINUP_MS) target = IDLE + (1.0 - IDLE) * pedal / 1023.0;
-  float riseS = engaged ? RISE_GEAR_S[gear - 1] : RISE_FREE_S;
-  if (target > eng) eng = min(target, eng + dt * (1.0 - IDLE) / riseS);
-  else              eng = max(target, eng - dt * (1.0 - IDLE) / FALL_S);
+  long quiet = (long)(millis() - lastMs);                  // 펄스 시각을 읽은 뒤의 시각으로 (끼어든 펄스 때 음수 방지)
+  if (st == RUN && engaged && now - engagedSince >= JAM_MS && quiet >= (long)JAM_MS) { st = STALL; startReady = false; }
+  // 5) 엔진·차 흉내
+  float want = 0.0;                                         // 페달이 원하는 엔진 (0~1)
+  if (st == RUN && now - runSince >= SPINUP_MS) want = IDLE + (1.0 - IDLE) * pedal / 1023.0;
+  if (engaged && st == RUN) {
+    // 기어 물림: 차 속도가 페달이 원하는 속도로 천천히 감 (차 무게), 모터는 그 차 속도에 맞춰 돎
+    float full = FULL_RPM[gear - 1];
+    float vt = want * full;
+    float up = full * (1.0 - IDLE) / RISE_GEAR_S[gear - 1], dn = full * (1.0 - IDLE) / BRAKE_S;
+    car += constrain(vt - car, -dn * dt, up * dt);
+    float need = constrain(car / full, 0.0, 1.0);
+    eng += constrain(need - eng, -dt / SNAP_S, dt / SNAP_S);
+  } else {
+    // 중립·클러치 밟음: 엔진은 페달대로 빨리 오르내리고, 차는 굴러가며 서서히 느려짐
+    if (want > eng) eng = min(want, eng + dt * (1.0 - IDLE) / RISE_FREE_S);
+    else            eng = max(want, eng - dt * (1.0 - IDLE) / FALL_S);
+    car -= car * min(1.0, dt / COAST_S);
+  }
   if (st != RUN) eng = 0.0;
   setRelay(st == RUN);
   analogWrite(THR_PIN, st == RUN ? thrPwm(eng) : 0);      // 시동 꺼짐: 0V (컨트롤러 전원도 꺼짐)
-  // 6) 게임 속 차 속도
-  if (engaged) car += constrain(rpm - car, -CAR_ACC * dt, CAR_ACC * dt);
-  else         car -= car * min(1.0, dt / COAST_S);
+  // 6) 게임 속 차 속도 (출력축 rpm 단위): 물려 있으면 실제 출력축도 이 속도로 돎
   Joystick.setRxAxis(constrain((int)car, 0, RPM_MAX));
   // 7) 보정·상태 출력
   if (now - lastPrint >= 200) {
