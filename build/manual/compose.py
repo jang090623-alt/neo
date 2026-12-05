@@ -112,7 +112,7 @@ def parts_page():
 
 def end_page():
     return f"""<div class="pg"><div class="pad" style="display:flex;gap:6mm"><div style="width:110mm"><h2>완성 · 사용법</h2><ol class="rules">
-<li>가속 페달을 뗀 채 전원을 켜고, 1단에서 클러치를 밟은 채 가속 페달을 살짝 → 클러치를 천천히 뗍니다.</li>
+<li>시동: 중립에서 가속 페달을 떼고 클러치를 끝까지 1초 밟으면 모터가 아이들링으로 돕니다.</li><li>출발: 클러치를 밟은 채 1단 → 가속 페달을 살짝 밟으며 클러치를 천천히 뗍니다. 너무 빨리 떼면 5초 뒤 시동이 꺼집니다 (다시 시동).</li>
 <li>변속: 페달을 끝까지 밟음 → 레버를 중립 → 원하는 단 → 페달을 천천히 뗌.</li>
 <li>레버가 안 들어가면 클러치를 밟은 채 가속 페달을 아주 살짝 밟아 핀과 포켓을 맞춥니다.</li>
 <li>후진(R)은 레버를 눌러야 들어갑니다 (잠금).</li>
@@ -148,7 +148,7 @@ def trouble_page():
       ('페달을 밟아도 클러치가 덜 끊김', '허브가 슬리브 위에서 안 미끄러짐 (에폭시가 묻음)', '허브를 빼서 확인, 슬리브 바깥의 에폭시를 칼로'),
       ('클러치가 너무 쉽게 미끄러짐', f'설정 미끄럼 토크 약 {0.58:.2f} N·m', '시운전 3번으로 재기. 0.40 N·m보다 작으면 M5×12 + M5 와셔(0.5) 1장 (설계서 8장 시험 3)'),
       ('모터가 5초마다 멈춤', '출력축 rpm 펄스가 안 들어옴', '바퀴 자석·센서 틈(2.5mm)과 D7 배선 확인'),
-      ('전원을 켜도 모터 허가가 안 됨', '가속 페달을 밟은 채 켬 / 비상정지 눌림 / A4 배선', '페달을 떼고 0.5초 기다림, 비상정지 풀기'),
+      ('시동이 안 걸림', '가속 페달을 밟고 있음 / 클러치를 끝까지 안 밟음 / 비상정지 눌림 / A4 배선', '페달 떼고, 클러치를 뗐다가 끝까지 1초. 시리얼 창 clutch 값이 CLUTCH_MAX 근처인지'),
       ('기어가 뻑뻑함', '축 끝 칼라가 끝판을 꽉 누름 / 그리스 없음', '칼라를 풀고 0.2mm쯤 틈을 둔 채 다시 조임, 톱니에 PTFE 그리스'),
       ('레일 칼라가 밀림', 'M3 덜 조임', '슬릿이 닫힐 때까지 조임'),
     ]
@@ -165,7 +165,7 @@ def wiring_page():
 <rect x="430" y="60" width="130" height="60" rx="8" fill="#e8f1ff" stroke="#333"/><text x="495" y="88" text-anchor="middle">40A 릴레이</text><text x="495" y="108" text-anchor="middle" font-size="13">접점 30 → 87</text>
 <rect x="660" y="60" width="140" height="60" rx="8" fill="#fff" stroke="#333"/><text x="730" y="88" text-anchor="middle">키트 모터</text><text x="730" y="108" text-anchor="middle">드라이버</text>
 <rect x="860" y="60" width="110" height="60" rx="8" fill="#fff" stroke="#333"/><text x="915" y="95" text-anchor="middle">GGM 모터</text></g>
-<text x="20" y="150" font-size="14" fill="#555">배터리 (−) → 드라이버 (−). 가속 페달은 키트 설명서대로 드라이버에 연결.</text>
+<text x="20" y="150" font-size="14" fill="#555">배터리 (−) → 드라이버 (−). 가속 페달은 드라이버가 아니라 아두이노로 (배선 3: 아두이노가 엔진처럼 만든 신호를 드라이버로).</text>
 <text x="10" y="200" font-weight="700" font-size="20">② 릴레이 코일 (가는 선) — 모두 닫혀야 모터가 돎</text>
 <g stroke="#1d4ed8" stroke-width="3" fill="none"><path d="M120,260 H170 M290,260 H340 M460,260 H520 M650,260 H700 M840,260 H880"/></g><g font-size="15"><rect x="880" y="236" width="80" height="48" rx="8" fill="#fff" stroke="#333"/><text x="920" y="266" text-anchor="middle">GND</text></g>
 <g font-size="15"><rect x="20" y="230" width="100" height="60" rx="8" fill="#fff" stroke="#333"/><text x="70" y="256" text-anchor="middle">12V</text><text x="70" y="276" text-anchor="middle" font-size="12">(퓨즈 뒤)</text>
@@ -182,10 +182,14 @@ def wiring_page():
     return f"""<div class="pg"><div class="pad"><h2>배선 1 · 모터 전원과 안전 회로</h2>{svg}
 <p class="small">회로는 설계서 9장 그대로. 40A 릴레이 단자 번호(30·87·85·86)는 흔한 자동차 릴레이 기준이고, 산 소켓의 선 색은 제품마다 달라 미확인입니다 → 멀티미터로 확인.</p></div></div>"""
 
+def throttle_page():
+    return """<div class="pg"><div class="pad"><h2>배선 3 · 가속 신호 (엔진 흉내)</h2><img src="img/throttle_wiring.png" style="width:100%">
+<p class="small">축전기 10µF 는 구매 목록에 없음 → 학교 것 사용 (있는지 미확인). 저항 10k·4.7k 는 산 것. 컨트롤러 신호 입력 전압 범위는 실측 전 미확인.</p></div></div>"""
+
 def arduino_page():
     rows = [('D4', '1단 홀센서 (레일 1-2, 끝판 B에서 먼 쪽)'), ('D5', '2단 홀센서 (레일 1-2, 가까운 쪽)'), ('D6', '3단 (레일 3-4, 먼 쪽)'), ('D8', '4단 (레일 3-4, 가까운 쪽)'),
             ('D9', '5단 (레일 5-R, 먼 쪽)'), ('D10', '후진 R (레일 5-R, 가까운 쪽)'), ('D7', '출력축 rpm 홀센서 (바퀴 덮개)'), ('D11', '코스 복귀 버튼 → GND (없으면 비워 둠)'),
-            ('D12', '5V 릴레이 모듈 IN'), ('A0', '가속 페달 신호 (먼저 멀티미터로 0~5V인지 확인, GND 공통)'), ('A1', '클러치 페달 가변저항 가운데 다리 (양 끝 = 5V, GND)'),
+            ('D12', '5V 릴레이 모듈 IN'), ('A0', '가속 페달 신호 (페달 5V·GND 는 아두이노 5V·GND, 먼저 0~4.3V 인지 확인)'), ('D3', '컨트롤러 가속 신호: 4.7k → 신호점 (10µF·30k 로 GND), 배선 3'), ('A1', '클러치 페달 가변저항 가운데 다리 (양 끝 = 5V, GND)'),
             ('A2', '핸들 (안 씀 → GND에 이음)'), ('A3', '브레이크 (안 씀 → GND에 이음)'), ('A4', '안전 회로 감지점 (10k/4.7k 분압)')]
     t = ''.join(f'<tr><td><b>{a}</b></td><td>{E(b)}</td></tr>' for a, b in rows)
     return f"""<div class="pg"><div class="pad"><h2>배선 2 · 아두이노 레오나르도 핀</h2><div class="cols"><div><table><tr><th>핀</th><th>연결</th></tr>{t}</table></div>
@@ -195,11 +199,11 @@ def arduino_page():
 <p class="small">핀 번호는 펌웨어 build/src/fw/shifter_controller/shifter_controller.ino 그대로입니다 (GEAR_PIN = 4, 5, 6, 8, 9, 10).</p></div></div></div></div>"""
 
 def fw_page():
-    tests = [('1', '켜기', '가속 페달을 뗀 채 전원 → 0.5초 뒤 릴레이 딸깍 (모터 허가)'),
+    tests = [('1', '시동', '중립, 가속 페달 뗌, 클러치 끝까지 1초 → 릴레이 딸깍, 0.5초 뒤 아이들링 (thr 약 15%)'),
              ('2', '센서', '레버를 각 단에 넣고 시리얼 모니터/게임 컨트롤러 화면에서 그 단 버튼 1개만 켜지는지'),
              ('3', '클러치 미끄럼', '모터 달기 전: 입력축 B 끝 칼라를 플라이어로 잡고, 앞판 둘레(반지름 50)에 끈 → 2L 생수병에 물. 0.82~1.53kg에서 미끄러지면 정상 (0.40~0.75 N·m)'),
-             ('4', '비상정지', '주행 중 3번 누름 → 바로 멈춤, 풀어도 가속 페달을 뗄 때까지 안 돎'),
-             ('5', '막힘 차단', '바퀴 덮개 센서 선을 뽑고 1단·클러치 뗌·페달 50% → 5초 안에 모터 차단, 페달 1초 떼면 다시 허가'),
+             ('4', '비상정지', '주행 중 누름 → 바로 멈춤. 풀어도 클러치를 뗐다가 다시 끝까지 1초 밟기 전에는 안 돎'),
+             ('5', '시동 꺼짐', '바퀴 덮개 센서 선을 뽑고 1단·클러치 뗌 → 5초 뒤 STALL (모터 차단). 클러치 끝까지 + 페달 뗌 1초 = 다시 시동'), ('7', '엔진 느낌', '중립에서 페달을 확 밟음 → 약 0.4초에 최대, 떼면 약 0.8초에 아이들. 다르게 하고 싶으면 IDLE·RISE·FALL 을 바꿈'),
              ('6', '변속', '클러치 밟고 1→5단, 다운시프트, 건너뛰기 100번 → 핀·포켓 파손 없음')]
     t = ''.join(f'<tr><td>{a}</td><td><b>{E(b)}</b></td><td>{E(d)}</td></tr>' for a, b, d in tests)
     return f"""<div class="pg"><div class="pad"><h2>펌웨어 올리기 · 시운전</h2><div class="cols"><div><ol class="rules">
@@ -210,6 +214,6 @@ def fw_page():
 <div><table><tr><th></th><th>시험</th><th>합격</th></tr>{t}</table>
 <p class="small" style="margin-top:3mm">도는 부품을 손으로 막는 시험은 하지 않습니다. 시험 내용은 설계서 8장에서 덮개 관련만 뺀 것입니다.</p></div></div></div></div>"""
 
-pages = [cover(), rules(), plates_page(), parts_page(), fit_page()] + [step_page(s, len(S)) for s in S if s['sec'] != '완성'] + [wiring_page(), arduino_page(), fw_page(), trouble_page(), end_page()]
+pages = [cover(), rules(), plates_page(), parts_page(), fit_page()] + [step_page(s, len(S)) for s in S if s['sec'] != '완성'] + [wiring_page(), throttle_page(), arduino_page(), fw_page(), trouble_page(), end_page()]
 open(os.path.join(HERE, 'manual.html'), 'w').write(f'<!doctype html><html><head><meta charset="utf-8"><style>{CSS}</style></head><body>{"".join(pages)}</body></html>')
 print(len(pages), 'pages')
