@@ -169,7 +169,7 @@ def wiring_page():
 <rect x="430" y="60" width="130" height="60" rx="8" fill="#e8f1ff" stroke="#333"/><text x="495" y="88" text-anchor="middle">40A 릴레이</text><text x="495" y="108" text-anchor="middle" font-size="13">접점 30 → 87</text>
 <rect x="660" y="60" width="140" height="60" rx="8" fill="#fff" stroke="#333"/><text x="730" y="88" text-anchor="middle">키트 모터</text><text x="730" y="108" text-anchor="middle">드라이버</text>
 <rect x="860" y="60" width="110" height="60" rx="8" fill="#fff" stroke="#333"/><text x="915" y="95" text-anchor="middle">GGM 모터</text></g>
-<text x="20" y="150" font-size="14" fill="#555">배터리 (−) → 드라이버 (−). 가속 페달은 드라이버가 아니라 아두이노로 (배선 3: 아두이노가 엔진처럼 만든 신호를 드라이버로).</text>
+<text x="20" y="150" font-size="14" fill="#555">배터리 (−) → 드라이버 (−). 가속 페달은 드라이버가 아니라 아두이노로 (배선 2: 아두이노가 엔진처럼 만든 신호를 드라이버로).</text>
 <text x="10" y="200" font-weight="700" font-size="20">② 릴레이 코일 (가는 선) — 모두 닫혀야 모터가 돎</text>
 <g stroke="#1d4ed8" stroke-width="3" fill="none"><path d="M120,260 H170 M290,260 H340 M460,260 H520 M650,260 H700 M840,260 H880"/></g><g font-size="15"><rect x="880" y="236" width="80" height="48" rx="8" fill="#fff" stroke="#333"/><text x="920" y="266" text-anchor="middle">GND</text></g>
 <g font-size="15"><rect x="20" y="230" width="100" height="60" rx="8" fill="#fff" stroke="#333"/><text x="70" y="256" text-anchor="middle">12V</text><text x="70" y="276" text-anchor="middle" font-size="12">(퓨즈 뒤)</text>
@@ -187,7 +187,7 @@ def wiring_page():
 <p class="small">회로는 설계서 9장 그대로. 40A 릴레이 단자 번호(30·87·85·86)는 흔한 자동차 릴레이 기준이고, 산 소켓의 선 색은 제품마다 달라 미확인입니다 → 멀티미터로 확인.</p></div></div>"""
 
 def throttle_page():
-    return """<div class="pg"><div class="pad"><h2>배선 3 · 가속 신호 (엔진 흉내)</h2><img src="img/throttle_wiring.png" style="width:100%">
+    return """<div class="pg"><div class="pad"><h2>배선 2 · 가속 신호 (엔진 흉내)</h2><img src="img/throttle_wiring.png" style="width:100%">
 <p class="small">축전기 10µF 는 구매 목록에 없음 → 학교 것 사용 (있는지 미확인). 저항 10k·4.7k 는 산 것. 컨트롤러 신호 입력 전압 범위는 실측 전 미확인.<br>바꾼 뒤 확인: 컨트롤러를 연결한 채 신호점 전압을 아이들·최대에서 멀티미터로 재어 페달 뗌·끝까지 전압과 비슷한지 (컨트롤러 입력이 전류를 먹으면 낮게 나옴 → 알려줘).<br><b>축전기가 없으면</b>: 이 그림 대신 원래 배선(페달 → 컨트롤러 그대로 + 페달 신호선을 A0 에도, GND 공통)으로 하고, 펌웨어 위쪽 <b>ENGINE_SIM 을 false</b> 로 바꿔 올림. 아이들링만 없고 나머지(시동, 시동 꺼짐, 게임 속도)는 그대로.<br><b>⚠ 아두이노가 멈추면 모터가 마지막 속도로 계속 돌 수 있습니다. 그때 멈추는 방법은 비상정지뿐 → 비상정지를 손 닿는 곳에.</b></p></div></div>"""
 
 def arduino_page():
@@ -196,7 +196,7 @@ def arduino_page():
             ('D12', '5V 릴레이 모듈 IN'), ('A0', '가속 페달 신호 (페달 5V·GND 는 아두이노 5V·GND, 먼저 0~4.3V 인지 확인)'), ('D3', '컨트롤러 가속 신호: 4.7k → 신호점 (10µF·30k 로 GND), 배선 3'), ('A1', '클러치 페달 가변저항 가운데 다리 (양 끝 = 5V, GND)'),
             ('A2', '핸들 (안 씀 → GND에 이음)'), ('A3', '브레이크 (안 씀 → GND에 이음)'), ('A4', '안전 회로 감지점 (10k/4.7k 분압)')]
     t = ''.join(f'<tr><td><b>{a}</b></td><td>{E(b)}</td></tr>' for a, b in rows)
-    return f"""<div class="pg"><div class="pad"><h2>배선 2 · 아두이노 레오나르도 핀</h2><div class="cols"><div><table><tr><th>핀</th><th>연결</th></tr>{t}</table></div>
+    return f"""<div class="pg"><div class="pad"><h2>배선 3 · 아두이노 레오나르도 핀</h2><div class="cols"><div><table><tr><th>핀</th><th>연결</th></tr>{t}</table></div>
 <div><p style="font-size:11pt;line-height:1.7"><b>홀센서 A3144 7개</b> (글자가 보이는 면에서 왼쪽부터)<br>① VCC → 5V &nbsp; ② GND → GND &nbsp; ③ OUT → 위 표의 핀<br>저항은 필요 없습니다 (펌웨어가 내부 풀업을 켬).</p>
 <p style="font-size:11pt;line-height:1.7"><b>자석</b>: 러그 3개(밑면), 표시 바퀴 4개(테). 센서 평면과 자석 사이 약 2.5mm.</p>
 <p style="font-size:11pt;line-height:1.7"><b>전선</b>: 센서·가변저항은 점퍼 케이블, 5V·GND는 만능기판에서 모아 나눔.</p>
@@ -218,8 +218,39 @@ def fw_page():
 <div><table><tr><th></th><th>시험</th><th>합격</th></tr>{t}</table>
 <p class="small" style="margin-top:3mm">도는 부품을 손으로 막는 시험은 하지 않습니다. 시험 내용은 설계서 8장에서 덮개 관련만 뺀 것입니다.</p></div></div></div></div>"""
 
+def plan_page(rest_steps):
+    """완성까지 순서: 출력과 조립을 섞은 할 일 목록 (쪽 번호는 이 설명서 기준)"""
+    first = 5                                   # 표지·순서·규칙·출력 표 다음
+    pg = {s['n']: first + i for i, s in enumerate(rest_steps)}
+    tail = first + len(rest_steps)              # 배선 1 쪽
+    def P(a, b=None): return f"{pg[a]}" if b is None else f"{pg[a]}~{pg[b]}"
+    rows = [
+      ('지금', '3~24단계: 호스 → 슬리브 → 끝판 A 너트·아이들러 → 축 쌓기', '이미 있는 부품', P(3, 24), '마지막에 하루 굳힘 (밤)'),
+      ('', '15번 판 러그 3개 홈 서포트 긁어내기', '칼', '', ''),
+      ('프린터 비면', '<b>23번 출력</b> (바퀴 덮개·표시 바퀴, 약 4시간)', '서포트 끔·속도 60·팬 40%', '4', ''),
+      ('출력하는 동안', '26~28단계: 케이지를 끝판 B에, 자석 극 고르기, 홀센서 붙이기', '16번(끝남)', P(26, 28), ''),
+      ('축 굳은 뒤', '29~30단계: 끝판 B 끼우기', '', P(29, 30), ''),
+      ('23번 끝나면', '31~37단계: 바퀴 덮개·바퀴 → 바닥판 → 포크·레일·러그', '23번', P(31, 37), ''),
+      ('밤', '<b>17번 출력</b> (피벗·게이트, 약 11시간)', '서포트 끔', '4', ''),
+      ('17번 끝나면 먼저', '42단계: 위 피벗에 중립 피스톤 에폭시', '17번', P(42), '<b>하루 굳힘 → 제일 먼저</b>'),
+      ('', '38~41단계 → (굳은 뒤) 43~48단계: 레버 완성', '17번', P(38, 48), ''),
+      ('다음 출력', '<b>20번</b> (약 5시간) → 49단계 포크 브래킷', '20번', P(49), ''),
+      ('다음 출력', '<b>19번</b> (약 5시간) → <b>54단계 허브 와셔 에폭시 먼저</b> (하루) → 50~53단계', '19번', P(50, 54), '하루 굳힘'),
+      ('다음 출력 (밤)', '<b>18번</b> (약 9시간) → 55~62단계: 클러치 완성', '18번', P(55, 62), '61단계 뒤 하루'),
+      ('다음 출력', '<b>22번</b> (약 7시간) → 63~65단계: 모터', '22번', P(63, 65), ''),
+      ('다음 출력 (밤)', '<b>21번</b> (약 11시간) → 66~71단계: 페달·케이블', '21번', P(66, 71), ''),
+      ('배선 전', '가속 페달 신호 전압 재기 (뗌·끝까지) · 축전기 10µF 있는지', '멀티미터', f"{tail + 1}", '없으면 ENGINE_SIM=false'),
+      ('배선', '모터 전원·안전 회로 → 가속 신호 → 아두이노 핀', '', f"{tail}~{tail + 2}", ''),
+      ('마지막', '아두이노에 코드 올리기 → 시운전 7가지', 'PC·USB', f"{tail + 3}", '안 되면 문제 해결 쪽'),
+    ]
+    t = ''.join(f'<tr><td><b>{a}</b></td><td>{b}</td><td>{c}</td><td style="white-space:nowrap">{d}</td><td>{e}</td></tr>' for a, b, c, d, e in rows)
+    return f"""<div class="pg"><div class="pad"><h2>완성까지 순서 (위에서부터 하나씩)</h2>
+<table style="font-size:11.5pt"><tr><th>언제</th><th>할 일</th><th>필요한 것</th><th>쪽</th><th>메모</th></tr>{t}</table>
+<p class="small" style="margin-top:2mm">출력은 남은 7판 약 51시간 (PrusaSlicer 추정). 긴 판(17·18·21)은 밤에. 에폭시 하루 굳히는 단계(42·54)는 출력이 끝나자마자 먼저 해 두면 기다리는 시간이 겹침.</p></div></div>"""
+
 if REST:   # 남은 것만: 끝난 출력(01~16)·구매·맞춤 확인·끝난 단계 뺌
-    pages = [cover(), rules(), plates_page()] + [step_page(s, len(S)) for s in S if s['sec'] != '완성' and s['n'] not in DONE_STEPS] + [wiring_page(), throttle_page(), arduino_page(), fw_page(), trouble_page(), end_page()]
+    rest = [s for s in S if s['sec'] != '완성' and s['n'] not in DONE_STEPS]
+    pages = [cover(), plan_page(rest), rules(), plates_page()] + [step_page(s, len(S)) for s in rest] + [wiring_page(), throttle_page(), arduino_page(), fw_page(), trouble_page(), end_page()]
 else:
     pages = [cover(), rules(), plates_page(), parts_page(), fit_page()] + [step_page(s, len(S)) for s in S if s['sec'] != '완성'] + [wiring_page(), throttle_page(), arduino_page(), fw_page(), trouble_page(), end_page()]
 open(os.path.join(HERE, 'manual_rest.html' if REST else 'manual.html'), 'w').write(f'<!doctype html><html><head><meta charset="utf-8"><style>{CSS}</style></head><body>{"".join(pages)}</body></html>')
