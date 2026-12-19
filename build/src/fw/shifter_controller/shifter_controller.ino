@@ -38,6 +38,9 @@ const byte MAGNETS_PER_TURN = 4;               // 표시 바퀴 자석 4개
 const int  RPM_MAX = 2000;
 const bool RELAY_ACTIVE_LOW = true;            // 흔한 릴레이 모듈은 IN=LOW 일 때 켜짐. 반대면 false
 const float OUT_K = 30.0 / 34.7;               // 신호점 전압 / D3 전압 (4.7k 와 30k 분압)
+const bool ENGINE_SIM = true;                  // true = 엔진 흉내 (페달 → 아두이노 → D3 → 컨트롤러, 축전기 필요)
+                                               // false = 원래 배선 (페달 → 컨트롤러 그대로 + 페달 신호선을 A0 에도). 아이들링 없음, D3 안 씀
+const int  PEDAL_PUSH = 307;                   // ENGINE_SIM=false 일 때: 30% 이상 밟았는데 출력축이 5초 멈춰 있으면 시동 꺼짐
 
 // ---------- 엔진·차 흉내 (초기값: 실제 모터로 맞추기) ----------
 const float IDLE = 0.15;                       // 아이들링 = 페달 범위의 15%
@@ -129,11 +132,21 @@ void loop() {
   // 시동 꺼짐: 동력이 바퀴까지 가는데(기어 + 클러치 뗌) 출력축 펄스가 JAM_MS 동안 없음 (물린 순간부터 셈)
   if (engaged) { if (engagedSince == 0) engagedSince = now; } else engagedSince = 0;
   long quiet = (long)(millis() - lastMs);                  // 펄스 시각을 읽은 뒤의 시각으로 (끼어든 펄스 때 음수 방지)
-  if (st == RUN && engaged && now - engagedSince >= JAM_MS && quiet >= (long)JAM_MS) { st = STALL; startReady = false; }
+  bool pushing = ENGINE_SIM || pedal > PEDAL_PUSH;         // 원래 배선: 페달을 떼면 모터가 서는 게 정상이라 밟고 있을 때만 막힘으로 봄
+  if (!pushing) engagedSince = now;
+  if (st == RUN && engaged && pushing && now - engagedSince >= JAM_MS && quiet >= (long)JAM_MS) { st = STALL; startReady = false; }
   // 5) 엔진·차 흉내
   float want = 0.0;                                         // 페달이 원하는 엔진 (0~1)
   if (st == RUN && now - runSince >= SPINUP_MS) want = IDLE + (1.0 - IDLE) * pedal / 1023.0;
-  if (engaged && st == RUN) {
+  if (!ENGINE_SIM) {
+    // 원래 배선: 모터는 페달이 직접 돌림. 차 속도는 물려 있으면 실제 출력축을 차 무게만큼 천천히 따라가고, 아니면 굴러감
+    if (engaged && st == RUN) {
+      float full = FULL_RPM[gear - 1];
+      float up = full * (1.0 - IDLE) / RISE_GEAR_S[gear - 1], dn = full * (1.0 - IDLE) / BRAKE_S;
+      car += constrain(rpm - car, -dn * dt, up * dt);
+    } else car -= car * min(1.0, dt / COAST_S);
+    eng = 0.0;
+  } else if (engaged && st == RUN) {
     // 기어 물림: 차 속도가 페달이 원하는 속도로 천천히 감 (차 무게), 모터는 그 차 속도에 맞춰 돎
     float full = FULL_RPM[gear - 1];
     float vt = want * full;
@@ -149,7 +162,7 @@ void loop() {
   }
   if (st != RUN) eng = 0.0;
   setRelay(st == RUN);
-  analogWrite(THR_PIN, st == RUN ? thrPwm(eng) : 0);      // 시동 꺼짐: 0V (컨트롤러 전원도 꺼짐)
+  analogWrite(THR_PIN, (ENGINE_SIM && st == RUN) ? thrPwm(eng) : 0);   // 시동 꺼짐·원래 배선: 0V
   // 6) 게임 속 차 속도 (출력축 rpm 단위): 물려 있으면 실제 출력축도 이 속도로 돎
   Joystick.setRxAxis(constrain((int)car, 0, RPM_MAX));
   // 7) 보정·상태 출력
