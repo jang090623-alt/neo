@@ -7,6 +7,9 @@ S = json.load(open(os.path.join(HERE, 'steps.json')))
 PL = json.load(open(os.path.join(HERE, 'plates.json')))
 E = html.escape
 
+REST = '--rest' in sys.argv
+DONE_STEPS = {1, 2, 7, 25}                                # 2026-12-19: 베어링 압입 전부·핀 박기 끝
+LEFT_PLATES = {'17', '18', '19', '20', '21', '22', '23'}   # 2026-12-19: 01~16 출력 끝
 def icon(k): return 'img/icon_' + k.replace(':', '_').replace('/', '_') + '.png'
 
 CSS = """
@@ -86,7 +89,8 @@ def rules():
 <p class="small" style="margin-top:4mm">핀 나온 길이는 5~7mm면 됩니다. 걸리는 깊이 = 나온 길이 − 1mm. 짧은 핀 단은 시운전 때 세게 돌려 변속이 빠지지 않는지 확인합니다.</p></div></div></div></div>"""
 
 def plates_page():
-    rows = ''.join(f"<tr><td>{p['no']}</td><td>{E(p['file'])}</td><td>{E(p['parts'])}</td><td>{E(p['set'])}</td><td>{E(p['time'])}</td><td>{E(p['state'])}</td></tr>" for p in PL)
+    pl = [p for p in PL if p['no'] in LEFT_PLATES] if REST else PL
+    rows = ''.join(f"<tr><td>{p['no']}</td><td>{E(p['file'])}</td><td>{E(p['parts'])}</td><td>{E(p['set'])}</td><td>{E(p['time'])}</td><td>{E(p['state'])}</td></tr>" for p in pl)
     return f"""<div class="pg"><div class="pad"><h2>출력 판 목록</h2>
 <p class="small">Cura 프로파일 Normal #5 (층 0.28, 벽 1.6, 위·아래 1.0, 채움 Lines) · 베드 75℃ · 노즐 210℃ · 브림 8mm · 팬 3mm부터 40% (공중에 쌓는 부분이 많은 15번 판은 출력 중 Tune에서 100%). 15~23판 시간·무게는 PrusaSlicer 같은 설정 추정 (기존 판으로 Cura와 5% 안에서 일치 확인).</p>
 <table><tr><th>번호</th><th>파일</th><th>부품</th><th>설정</th><th>시간 · 무게</th><th>상태</th></tr>{rows}</table></div></div>"""
@@ -214,6 +218,9 @@ def fw_page():
 <div><table><tr><th></th><th>시험</th><th>합격</th></tr>{t}</table>
 <p class="small" style="margin-top:3mm">도는 부품을 손으로 막는 시험은 하지 않습니다. 시험 내용은 설계서 8장에서 덮개 관련만 뺀 것입니다.</p></div></div></div></div>"""
 
-pages = [cover(), rules(), plates_page(), parts_page(), fit_page()] + [step_page(s, len(S)) for s in S if s['sec'] != '완성'] + [wiring_page(), throttle_page(), arduino_page(), fw_page(), trouble_page(), end_page()]
-open(os.path.join(HERE, 'manual.html'), 'w').write(f'<!doctype html><html><head><meta charset="utf-8"><style>{CSS}</style></head><body>{"".join(pages)}</body></html>')
+if REST:   # 남은 것만: 끝난 출력(01~16)·구매·맞춤 확인·끝난 단계 뺌
+    pages = [cover(), rules(), plates_page()] + [step_page(s, len(S)) for s in S if s['sec'] != '완성' and s['n'] not in DONE_STEPS] + [wiring_page(), throttle_page(), arduino_page(), fw_page(), trouble_page(), end_page()]
+else:
+    pages = [cover(), rules(), plates_page(), parts_page(), fit_page()] + [step_page(s, len(S)) for s in S if s['sec'] != '완성'] + [wiring_page(), throttle_page(), arduino_page(), fw_page(), trouble_page(), end_page()]
+open(os.path.join(HERE, 'manual_rest.html' if REST else 'manual.html'), 'w').write(f'<!doctype html><html><head><meta charset="utf-8"><style>{CSS}</style></head><body>{"".join(pages)}</body></html>')
 print(len(pages), 'pages')
