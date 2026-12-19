@@ -8,6 +8,8 @@ def icon(k): return 'img/icon_' + k.replace(':', '_').replace('/', '_') + '.png'
 
 # manual.pdf 쪽 번호: 앞 5쪽(표지·규칙·출력·구매·맞춤) + 단계 71쪽 + 배선·가속·핀·시운전·문제·완성 6쪽
 STEPS = [s for s in S if s['sec'] != '완성']
+DONE = {1, 2, 7, 25}          # 2026-12-19 사용자: 베어링 압입 전부 + 핀 박기 끝 (호스 접착은 하다 멈춤) → 뺌
+TODO = [s for s in STEPS if s['n'] not in DONE]
 FIT_PAGE = 5
 TAIL = [('배선 · 모터 전원과 안전 회로', 6 + len(STEPS)), ('배선 · 가속 신호 (엔진 흉내)', 7 + len(STEPS)), ('배선 · 아두이노 핀', 8 + len(STEPS)),
         ('펌웨어 · 시운전', 9 + len(STEPS)), ('문제 해결', 10 + len(STEPS))]
@@ -69,6 +71,7 @@ def rules():
 <li><b>그리스는 톱니·허브·레일·게이트 홈만</b> 얇게.</li>
 <li><b>클러치 조절나사는 M5×10</b>을 끝까지.</li>
 <li>15번 판 <b>러그 3개 홈 안 서포트</b>는 조립 전에 끝까지 긁어내기.</li>
+<li>베어링 압입·핀 박기(1·2·7·25번)는 끝나서 뺐음. 번호는 전체 설명서와 같음.</li>
 <li><b>비상정지</b>는 손 닿는 곳에. 모터가 돌 때 기어·클러치에 손 넣지 않기.</li></ol>
 <p class="small" style="margin-top:3mm">공구: 인두 · 바이스 · 육각렌치 2.5/3/4 · 캘리퍼스 · 칼·줄·사포 · 에폭시 · 순간접착제 · 멀티미터 · 11cm 받침(책)</p></div>"""
 
@@ -78,13 +81,13 @@ def rotated(title, png):
 def render_tail():
     out = []
     pdf = os.path.join(HERE, 'manual.pdf')
-    for title, pg in [('출력 후 손질 · 맞춤 확인', FIT_PAGE)] + TAIL:
+    for title, pg in [('출력 후 손질 · 맞춤 확인', FIT_PAGE)] + TAIL:  # 맞춤 쪽은 뜨기만 하고 안 넣음 (베어링 끝)
         base = os.path.join(HERE, 'img', f'phone_p{pg:02d}')
         subprocess.run(['pdftoppm', '-r', '150', '-png', '-singlefile', '-f', str(pg), '-l', str(pg), pdf, base], check=True)
         out.append((title, f'img/phone_p{pg:02d}.png'))
     return out
 
 tail = render_tail()
-pages = [cover(), rules(), rotated(*tail[0])] + [step(s, len(STEPS)) for s in STEPS] + [rotated(t, p) for t, p in tail[1:]]
+pages = [rules()] + [step(s, len(STEPS)) for s in TODO] + [rotated(t, p) for t, p in tail[1:]]
 open(os.path.join(HERE, 'manual_phone.html'), 'w').write(f'<!doctype html><html><head><meta charset="utf-8"><style>{CSS}</style></head><body>{"".join(pages)}</body></html>')
 print(len(pages), 'pages')
