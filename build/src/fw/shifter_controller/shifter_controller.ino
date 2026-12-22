@@ -1,5 +1,6 @@
 // 3D프린팅 수동변속기 → PC 게임 컨트롤러 + 모터 보호 + 엔진 흉내 (아두이노 레오나르도)  v5
-// 필요한 라이브러리: "Joystick" by Matthew Heironimus (ArduinoJoystickLibrary)
+// GAME 0 = 게임 없이 변속기만 (라이브러리 필요 없음). 1 = PC 게임 컨트롤러로도 씀 ("Joystick" by Matthew Heironimus 라이브러리 설치)
+#define GAME 0
 //
 // v5 (2026-12) 엔진 흉내
 //  - 가속 페달은 아두이노만 읽고(A0), 키트 컨트롤러에는 아두이노가 만든 가속 신호를 보냄 (D3 PWM → 저항·축전기 → 컨트롤러 신호선)
@@ -15,7 +16,9 @@
 //   축0(X)=핸들 축1(Y)=가속 축2(Z)=클러치 축3(Rx)=게임 속 차 속도(출력축 rpm 단위 0~2000) 축4(Ry)=브레이크
 //   버튼0~4=1~5단 버튼5=후진 (아무 버튼도 안 눌림=중립) 버튼6=코스 복귀
 
+#if GAME
 #include <Joystick.h>
+#endif
 
 // ---------- 핀 ----------
 const byte GEAR_PIN[6] = {4, 5, 6, 8, 9, 10};  // 1단, 2단, 3단, 4단, 5단, 후진 (A3144: 자석 가까이 → LOW)
@@ -58,8 +61,10 @@ const int  CLUTCH_FREE = 153;                  // 15% 미만 = 클러치 뗌(물
 const int  CLUTCH_DOWN = 870;                  // 85% 이상 = 클러치 끝까지 (시동)
 const unsigned long JAM_MS = 5000, START_MS = 1000, SPINUP_MS = 500;   // 막힘 5초 = 와셔 +3.5K (계산서 3-2)
 
+#if GAME
 Joystick_ Joystick(JOYSTICK_DEFAULT_REPORT_ID, JOYSTICK_TYPE_JOYSTICK,
                    7, 0, true, true, true, true, true, false, false, false, false, false);
+#endif
 
 volatile unsigned long lastPulseUs = 0, periodUs = 0, lastPulseMs = 0;
 void onPulse() {
@@ -86,9 +91,11 @@ void setup() {
   pinMode(RESET_PIN, INPUT_PULLUP);
   pinMode(SAFETY_PIN, INPUT);
   attachInterrupt(digitalPinToInterrupt(RPM_PIN), onPulse, FALLING);
+#if GAME
   Joystick.setXAxisRange(0, 1023); Joystick.setYAxisRange(0, 1023); Joystick.setZAxisRange(0, 1023);
   Joystick.setRxAxisRange(0, RPM_MAX); Joystick.setRyAxisRange(0, 1023);
   Joystick.begin();
+#endif
   Serial.begin(115200);
 }
 
@@ -105,15 +112,18 @@ void loop() {
   // 1) 기어
   byte on = 0, gear = 0;
   for (byte i = 0; i < 6; i++) if (digitalRead(GEAR_PIN[i]) == LOW) { on++; gear = i + 1; }
+  // 2) 아날로그
+  int pedalRaw = analogRead(PEDAL_PIN), clutchRaw = analogRead(CLUTCH_PIN);
+  int pedal = scaled(pedalRaw, PEDAL_MIN, PEDAL_MAX), clutch = scaled(clutchRaw, CLUTCH_MIN, CLUTCH_MAX);
+#if GAME
+  int steerRaw = analogRead(STEER_PIN), brakeRaw = analogRead(BRAKE_PIN);
   for (byte i = 0; i < 6; i++) Joystick.setButton(i, on == 1 && gear == i + 1);
   Joystick.setButton(6, digitalRead(RESET_PIN) == LOW);
-  // 2) 아날로그
-  int pedalRaw = analogRead(PEDAL_PIN), clutchRaw = analogRead(CLUTCH_PIN), steerRaw = analogRead(STEER_PIN), brakeRaw = analogRead(BRAKE_PIN);
-  int pedal = scaled(pedalRaw, PEDAL_MIN, PEDAL_MAX), clutch = scaled(clutchRaw, CLUTCH_MIN, CLUTCH_MAX);
   Joystick.setXAxis(scaled(steerRaw, STEER_MIN, STEER_MAX));
   Joystick.setYAxis(pedal);
   Joystick.setZAxis(clutch);
   Joystick.setRyAxis(scaled(brakeRaw, BRAKE_MIN, BRAKE_MAX));
+#endif
   // 3) 출력축 rpm: 마지막 펄스 간격, 2초 동안 펄스가 없으면 0
   noInterrupts(); unsigned long last = lastPulseUs, per = periodUs, lastMs = lastPulseMs; interrupts();
   int rpm = 0;
@@ -164,14 +174,19 @@ void loop() {
   setRelay(st == RUN);
   analogWrite(THR_PIN, (ENGINE_SIM && st == RUN) ? thrPwm(eng) : 0);   // 시동 꺼짐·원래 배선: 0V
   // 6) 게임 속 차 속도 (출력축 rpm 단위): 물려 있으면 실제 출력축도 이 속도로 돎
+#if GAME
   Joystick.setRxAxis(constrain((int)car, 0, RPM_MAX));
+#endif
   // 7) 보정·상태 출력
   if (now - lastPrint >= 200) {
     lastPrint = now;
     Serial.print("pedal="); Serial.print(pedalRaw);
     Serial.print(" clutch="); Serial.print(clutchRaw);
+#if GAME
     Serial.print(" steer="); Serial.print(steerRaw);
     Serial.print(" brake="); Serial.print(brakeRaw);
+#endif
+    Serial.print(" gear="); Serial.print(on == 1 ? gear : 0);          // 1~5단, 6 = 후진, 0 = 중립
     Serial.print(" gearSensors="); Serial.print(on);
     Serial.print(" rpm="); Serial.print(rpm);
     Serial.print(" car="); Serial.print((int)car);
