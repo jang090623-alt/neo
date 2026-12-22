@@ -119,7 +119,28 @@ show = page('전시 날', ol(['관람객 손이 닿지 않게 <b>상자나 줄�
   + '<h2 style="margin-top:4mm">챙길 것</h2><p style="font-size:10pt;line-height:1.6;margin:0">육각렌치 2.5·3·4 · 드라이버 · 여분 M3·M4 나사 · 그리스 · 순간접착제 · 테이프 · 퓨즈 · 충전한 배터리 · 멀티미터</p>'
   + box('한 문장 설명', '"기어 크기를 바꿔 물려서, 1단은 느리지만 힘이 세고 5단은 빠르지만 힘이 약해요."', C1).replace('margin-bottom', 'margin-top:4mm;margin-bottom'))
 
-st = lambda ks: ''.join(step(k) for k in ks)
+# ---- 7번(옛 35)은 확대 그림 3쪽 (fig7/*.png: 실제 부품 모델을 확대해 그린 것) ----
+def step35():
+    t = lambda x, y, s, z=30, c='#111827', a='start': f'<text x="{x}" y="{y}" font-size="{z}" font-weight="700" fill="{c}" text-anchor="{a}">{s}</text>'
+    num = lambda x, y, n: f'<circle cx="{x}" cy="{y}" r="27" fill="#16a34a"/>' + t(x, y + 11, n, 32, '#fff', 'middle')
+    fig = lambda w, h, body: f'<svg viewBox="0 0 {w} {h}" style="display:block;width:82mm;background:#fff;border-radius:2mm;margin-bottom:2.5mm" font-family="\'Noto Sans CJK KR\',sans-serif">{body}</svg>'
+    im = lambda k, x, y, w, h: f'<image href="fig7/{k}.png" x="{x}" y="{y}" width="{w}" height="{h}"/>'
+    line = lambda x1, x2, y: f'<path d="M{x1},{y} H{x2}" stroke="#16a34a" stroke-width="4"/>'
+    down = lambda x, y, l: f'<path d="M{x},{y} v{l}" stroke="#dc2626" stroke-width="16"/><path d="M{x-28},{y+l-4} h56 l-28,38 z" fill="#dc2626"/>'
+    def pg(i, title, f, txt):
+        return f"""<div class="pg"><div class="hd"><b style="color:{C1}">{NO[35]}-{i}</b><span class="sec">{title}</span></div>
+<div class="bar"><i style="width:{round(100 * NO[35] / len(ORDER))}%;background:{C1}"></i></div>{f}<div class="txt" style="border-color:{C1};font-weight:500">{txt}</div></div>"""
+    rows = [(1, 677, 640, '와셔 (플라스틱)', '바깥 18.6 · 두께 2.5mm'), (2, 505, 640, '큰 스프링', '바깥 18 · 길이 25mm'), (3, 333, 640, '와셔 (플라스틱)', '1번과 같은 것'), (4, 243, 700, '뚜껑', '구멍을 통 구멍에 맞추기'), (5, 100, 670, '나사 M3×8 두 개', '뚜껑을 누른 채 조이기')]
+    a = fig(1130, 1100, im('a', 0, 0, 1000, 1100) + ''.join(line(x, 738, y) + num(765, y, n) + t(802, y + 2, m, 34) + t(802, y + 38, q, 25, '#4b5563') for n, y, x, m, q in rows) + t(760, 880, '포크의 통', 31) + t(760, 916, '뚫린 큰 쪽이 위로', 22, '#4b5563'))
+    b = fig(1480, 960, im('b', 0, 130, 640, 790) + im('c', 840, 130, 640, 790) + t(320, 50, '누르기 전', 44, '#111827', 'middle') + t(1160, 50, '누르고 조인 뒤', 44, '#16a34a', 'middle') + down(320, 70, 70)
+      + '<path d="M610,310 h50 M610,456 h50 M635,310 V456" stroke="#dc2626" stroke-width="6"/>' + t(675, 375, '약 8mm', 42, '#dc2626') + t(675, 420, '떠 있음', 34, '#dc2626') + t(740, 935, '속이 보이게 반으로 자른 그림', 34, '#4b5563', 'middle'))
+    lab = lambda x, y, x2, y2, s: f'<path d="M{x},{y} L{x2},{y2}" stroke="#16a34a" stroke-width="5"/><rect x="{x-82}" y="{y-34}" width="164" height="50" rx="10" fill="#16a34a"/>' + t(x, y + 2, s, 30, '#fff', 'middle')
+    d = fig(950, 790, im('d', 0, 90, 950, 700) + lab(105, 260, 150, 430, '1-2단') + lab(300, 180, 355, 325, '3-4단') + lab(490, 130, 520, 245, '5단-후진') + t(20, 48, '↙ 레버 쪽', 36, '#dc2626') + t(930, 48, '모터 쪽 ↗', 36, '#dc2626', 'end'))
+    return pg(1, '포크 통에 이 순서로 넣기', a, '<b>책상에서 하면 쉬워.</b> 이미 걸어 둔 포크는 위로 들어 빼면 돼.<br>아래에서부터 <b>1 → 2 → 3 → 4 → 5</b> 순서로 넣어. 포크 3개 모두 똑같이.<div class="note">쇠 와셔(바깥 8mm) 말고 3D프린터로 뽑은 와셔. 6mm 봉이 구멍에 들어가야 맞아</div>') \
+      + pg(2, '뚜껑 누르고 나사 조이기', b, '1. 뚜껑을 올리면 스프링 때문에 <b>8mm쯤 떠 있어.</b> 정상이야.<br>2. 뚜껑이 통에 <b>딱 붙을 때까지 꾹</b> 눌러.<br>3. 누른 채로 나사 2개를 조여.<div class="note">스프링이 튈 수 있으니 얼굴을 가까이 대지 말기. 플라스틱에 바로 박는 나사라 끝에 닿으면 그만 돌리기</div>') \
+      + pg(3, '포크를 다시 걸기', d, '포크 3개를 링 홈에 위에서 걸어.<br><b>뚜껑(주황) 방향</b><br>· 1-2단, 3-4단: <b>모터 쪽</b><br>· 5단-후진: <b>레버 쪽</b><div class="tip">뚜껑과 통 사이에 틈이 없고, 구멍으로 6mm 봉이 들어가면 끝</div>')
+
+st = lambda ks: ''.join(step35() if k == 35 else step(k) for k in ks)
 out = [goal, now, when, st(GLUE1 + T1), done1, st(GLUE2 + T2A), wire, mtest, st(T2B), run, fix, show]
 open(os.path.join(HERE, 'manual_fast.html'), 'w').write(f'<!doctype html><html><head><meta charset="utf-8"><style>{P.CSS}\ntd,th{{text-align:left;padding:1.2mm}}</style></head><body>{"".join(out)}</body></html>')
 print(NO)
