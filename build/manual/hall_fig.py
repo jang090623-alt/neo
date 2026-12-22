@@ -1,5 +1,7 @@
-"""28단계 그림 2장 (위에서 본 배치, 옆에서 자른 모양) → img/hall_top.svg, img/hall_cut.svg. 치수는 tx.py 의 cage()·lug() 와 같음 (mm)"""
+"""27단계 그림 2장 (배선 = step27_cards 7번 그림, 7개 표시) → img/pole_wire.svg, img/pole_mark.svg.
+28단계 그림 2장 (위에서 본 배치, 옆에서 자른 모양) → img/hall_top.svg, img/hall_cut.svg. 치수는 tx.py 의 cage()·lug() 와 같음 (mm)"""
 import os
+from step27_cards import cards
 HERE = os.path.dirname(os.path.abspath(__file__))
 F = "font-family=\"'Noto Sans CJK KR',sans-serif\""
 RED, BLK, BLU = '#dc2626', '#111827', '#2563eb'
@@ -50,6 +52,23 @@ def cut():
 <path d="M{X(4.8)},{Y(-.85)} L{X(2.9)},{Y(-.45)}" stroke="{RED}" stroke-width="4"/>
 <text x="{X(1.0)}" y="{Y(-4.2)}" font-size="25" fill="#374151">← 아래로 뚫린 좁은 틈은 안 씀</text></svg>'''
 
+def pole_mark():
+    def sensor(x, t, col, v, up):
+        face = f'<path d="M{x-45},222 H{x+45}" stroke="{RED}" stroke-width="12"/>' if up else ''
+        return f'''<rect x="{x-45}" y="222" width="90" height="42" fill="#9ca3af" stroke="#374151" stroke-width="3"/>{face}
+<path d="M{x},274 v32 m-10,-12 l10,14 l10,-14" stroke="#111" stroke-width="5" fill="none"/>
+<path d="M{x-45},318 H{x+45}" stroke="#facc15" stroke-width="9"/><rect x="{x-45}" y="322" width="90" height="46" fill="#111827"/><text x="{x}" y="354" text-anchor="middle" font-size="23" font-weight="700" fill="#fff">센서</text>
+<text x="{x}" y="418" text-anchor="middle" font-size="38" font-weight="800" fill="{col}">{v}</text><text x="{x}" y="456" text-anchor="middle" font-size="25" font-weight="700" fill="{col}">{t}</text>'''
+    stack = ''.join(f'<rect x="110" y="{560+i*26}" width="110" height="26" fill="#9ca3af" stroke="#374151" stroke-width="3"/>' for i in range(7))
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 934 790" {F}><rect width="934" height="790" fill="#fff"/>
+<text x="467" y="44" text-anchor="middle" font-size="34" font-weight="800">② 재고 표시하기</text>
+<text x="467" y="100" text-anchor="middle" font-size="26" font-weight="700">자석 1개만 글자 면(노란 줄)에 대고 양쪽 면을 재 보기</text>
+{sensor(240, "반대 면. 뒤집기", "#6b7280", "불 안 켜짐", False)}{sensor(690, "센서에 댄 이 면에 표시!", RED, "불 켜짐", False)}<path d="M645,264 H735" stroke="{RED}" stroke-width="10"/>
+<path d="M40,500 H894" stroke="#d1d5db" stroke-width="3"/>
+{stack}<path d="M110,560 H220" stroke="{RED}" stroke-width="12"/><text x="250" y="572" font-size="25" font-weight="700" fill="{RED}">← 표시한 면이 맨 위</text>
+<text x="250" y="626" font-size="26">나머지 6개를 그 밑에 붙이면</text><text x="250" y="662" font-size="26" font-weight="800">7개의 윗면이 모두 같은 극이 됨</text>
+<text x="250" y="716" font-size="26">위에서 하나씩 떼면서 <tspan font-weight="800">윗면마다 표시</tspan></text></svg>'''
+
 os.makedirs(os.path.join(HERE, 'img'), exist_ok=True)
-for n, f in (('hall_top', top), ('hall_cut', cut)):
+for n, f in (('pole_wire', lambda: cards()[6][1]), ('pole_mark', pole_mark), ('hall_top', top), ('hall_cut', cut)):
     open(os.path.join(HERE, 'img', n + '.svg'), 'w').write(f())

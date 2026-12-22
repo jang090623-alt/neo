@@ -3,6 +3,7 @@
 import os, sys, json, html
 sys.argv.append('--rest')
 import compose as C
+from step27_cards import cards
 HERE = os.path.dirname(os.path.abspath(__file__))
 S = json.load(open(os.path.join(HERE, 'steps.json')))
 E = html.escape
@@ -50,6 +51,7 @@ ol { padding-left: 5mm; margin: 0 } li { font-size: 9.5pt; margin-bottom: 1.8mm;
 """
 
 def step(s, total):
+    if s['n'] == 27: return card_pages(s, total)
     if s.get('figs'): return fig_pages(s, total)
     rep = f'<span class="rep">{E(s["rep"])}</span>' if s['rep'] else ''
     inset = f'<div class="inset"><img src="img/inset{s["n"]:02d}.png"></div>' if s['inset'] else ''
@@ -60,6 +62,10 @@ def step(s, total):
     return f"""<div class="pg"><div class="hd"><b>{s['n']}</b>{rep}<span class="sec">{E(s['sec'])}</span></div>
 <div class="bar"><i style="width:{pct}%"></i></div><div class="pic"><img src="img/step{s['n']:02d}.png">{inset}</div>
 <div class="txt">{E(s['text'])}{note}{tip}</div><div class="call">{items}</div></div>"""
+
+def card_pages(s, total):
+    cs = cards()
+    return ''.join(f'<div class="pg"><div class="hd"><b>{s["n"]}</b><span class="sec" style="font-size:10pt;font-weight:700">{i} / {len(cs)}</span></div><div class="bar"><i style="width:{round(100 * i / len(cs))}%"></i></div><div style="font-size:15pt;font-weight:800;margin:0 0 2mm">{i}. {t}</div>{g}<div class="txt" style="font-weight:500">{x}</div></div>' for i, (t, g, x) in enumerate(cs, 1))
 
 def fig_pages(s, total):
     hd = f'<div class="hd"><b>{s["n"]}</b><span class="sec">{E(s["sec"])}</span></div><div class="bar"><i style="width:{round(100 * s["n"] / total)}%"></i></div>'
