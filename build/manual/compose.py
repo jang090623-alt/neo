@@ -46,6 +46,7 @@ table { border-collapse: collapse; font-size: 9pt; width: 100% } td, th { border
 """
 
 def step_page(s, total):
+    if s.get('figs'): return fig_page(s, total)
     rep = f'<div class="rep">{E(s["rep"])}</div>' if s['rep'] else ''
     items = ''.join(f'<div class="it"><img src="{icon(ic)}"><b>{"×" + str(q) if q else ""}</b>{E(lab)}</div>' for lab, q, ic in s['call'])
     cls = 'call c1' if len(s['call']) <= 2 else 'call'
@@ -56,6 +57,13 @@ def step_page(s, total):
     pct = round(100 * s['n'] / total)
     return f"""<div class="pg"><div class="num">{s['n']}</div>{rep}<div class="sec">{E(s['sec'])}</div><div class="bar"><i style="width:{pct}%"></i></div>
 {call}<div class="main"><img src="img/step{s['n']:02d}.png"></div>{inset}<div class="txt">{E(s['text'])}{note}{tip}</div></div>"""
+
+def fig_page(s, total):
+    figs = ''.join(f'<img src="img/{f}.svg" style="flex:1;min-width:0;height:118mm">' for f in s['figs'])
+    how = ''.join(f'<li>{E(h)}</li>' for h in s['how'])
+    return f"""<div class="pg"><div class="num">{s['n']}</div><div class="sec">{E(s['sec'])}</div><div class="bar"><i style="width:{round(100 * s['n'] / total)}%"></i></div>
+<div style="position:absolute;left:12mm;right:12mm;top:31mm;display:flex;gap:6mm;align-items:flex-start">{figs}</div>
+<div style="position:absolute;left:14mm;right:14mm;top:151mm;font-size:13pt;line-height:1.45"><b>{E(s['text'])}</b><ol style="margin:1.5mm 0;padding-left:7mm;columns:2;font-size:11.5pt">{how}</ol><span style="color:#9a3412;font-size:11.5pt"><b>주의 · </b>{E(s['note'])}</span></div></div>"""
 
 def cover():
     return f"""<div class="pg"><div class="pad" style="display:flex;gap:6mm">

@@ -50,6 +50,7 @@ ol { padding-left: 5mm; margin: 0 } li { font-size: 9.5pt; margin-bottom: 1.8mm;
 """
 
 def step(s, total):
+    if s.get('figs'): return fig_pages(s, total)
     rep = f'<span class="rep">{E(s["rep"])}</span>' if s['rep'] else ''
     inset = f'<div class="inset"><img src="img/inset{s["n"]:02d}.png"></div>' if s['inset'] else ''
     note = f'<div class="note">{E(s["note"])}</div>' if s['note'] else ''
@@ -59,6 +60,12 @@ def step(s, total):
     return f"""<div class="pg"><div class="hd"><b>{s['n']}</b>{rep}<span class="sec">{E(s['sec'])}</span></div>
 <div class="bar"><i style="width:{pct}%"></i></div><div class="pic"><img src="img/step{s['n']:02d}.png">{inset}</div>
 <div class="txt">{E(s['text'])}{note}{tip}</div><div class="call">{items}</div></div>"""
+
+def fig_pages(s, total):
+    hd = f'<div class="hd"><b>{s["n"]}</b><span class="sec">{E(s["sec"])}</span></div><div class="bar"><i style="width:{round(100 * s["n"] / total)}%"></i></div>'
+    pic = lambda f: f'<img src="img/{f}.svg" style="display:block;width:82mm;border-radius:2mm">'
+    return f"""<div class="pg">{hd}{pic(s['figs'][0])}<div class="txt">{E(s['text'])}<div class="note">{E(s['note'])}</div></div></div>
+<div class="pg">{hd}{pic(s['figs'][1])}<div class="txt" style="font-weight:500"><ol>{''.join(f'<li style="font-size:11pt">{E(h)}</li>' for h in s['how'])}</ol></div></div>"""
 
 def rules():
     return """<div class="pg"><h2>시작 전에 꼭</h2><ol>
