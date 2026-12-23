@@ -12,3 +12,6 @@ manual/render.log
 src/verify.log
 src/__pycache__/
 src/gcode/
+manual/web/fparts/
+manual/web/frames.json
+manual/frames_px.json

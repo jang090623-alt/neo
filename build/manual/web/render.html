@@ -139,6 +139,19 @@ window.renderStep = async function (st, W, H, insetMode) {
   return url;
 };
 
+// ---------- 노트북 설명서 그림 (frames.py) ----------
+window.renderFrame = async function (f, W, H) {
+  renderer.setSize(W, H); const scene = new THREE.Scene(); const url = n => `fparts/${n}.stl`;
+  for (const n of f.old) addPart(scene, await geo(url(n)), n === 'mdf' ? 0xd2b48c : colorOf(n, false), [0, 0, 0], W, H, 1.6);
+  const steel = /^(b\d|n\d|w\d|t_b|t_e|t_s$|t_bs|t_cs|sp9|sp16|ball6|np_|bp_|scr|cl_washer|b9|cl_adj|cl_bolt|cen_spring|fspring)/, C2 = n => /^ep_|^mark/.test(n) ? 0x22a34a : steel.test(n) ? COL.newM : colorOf(n.replace(/^c_/, ''), true);
+  for (const [n, o] of f.new) addPart(scene, await geo(url(n)), C2(n), o, W, H, 2.0);
+  const h = f.half * Math.max(1, 1.22 * H / W), cam = camFor(null, f.view, f.up, W, H, 1, f.at, h);
+  lights(scene, f.view); for (const [a, b] of f.arrows) arrow(scene, a, b, f.half * 3.4);
+  renderer.render(scene, cam); const px = p => { const v = new THREE.Vector3(...p).project(cam); return [Math.round((v.x + 1) * W / 2), Math.round((1 - v.y) * H / 2)]; };
+  const r = { img: renderer.domElement.toDataURL('image/png'), labels: f.labels.map(l => px(l.p)), dims: f.dims.map(d => [px(d[0]), px(d[1])]) };
+  scene.traverse(o => { if (o.material) o.material.dispose(); }); return r;
+};
+
 // ---------- 아이콘 ----------
 function hexShape(af) { const R = af / Math.sqrt(3); const s = new THREE.Shape(); for (let k = 0; k < 6; k++) { const a = Math.PI / 3 * k; const p = [R * Math.cos(a), R * Math.sin(a)]; k ? s.lineTo(...p) : s.moveTo(...p); } return s; }
 function tubeG(ro, ri, h) { const s = new THREE.Shape(); s.absarc(0, 0, ro, 0, Math.PI * 2); const hole = new THREE.Path(); hole.absarc(0, 0, ri, 0, Math.PI * 2, true); s.holes.push(hole); return new THREE.ExtrudeGeometry(s, { depth: h, bevelEnabled: false, curveSegments: 48 }); }
