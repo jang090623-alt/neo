@@ -1,0 +1,49 @@
+<!doctype html><html><head><meta charset="utf-8"><style>body{margin:0;background:#fff;font-family:'Noto Sans CJK KR',sans-serif}</style></head><body>
+<svg width="1640" height="1000" viewBox="0 0 1640 1000" font-size="22">
+<defs><marker id="k" markerUnits="userSpaceOnUse" markerWidth="22" markerHeight="22" refX="18" refY="11" orient="auto"><path d="M0,0 L22,11 L0,22 z" fill="#111"/></marker></defs>
+<text x="30" y="58" font-size="36" font-weight="800">가속 신호 배선 (엔진 흉내): 페달 → 아두이노 → 컨트롤러</text>
+<text x="30" y="96" fill="#444">페달은 아두이노만 읽고, 컨트롤러에는 아두이노가 아이들링·서서히 오르는 신호를 만들어 보냄</text>
+
+<!-- pedal -->
+<rect x="40" y="180" width="230" height="200" rx="16" fill="#fef3c7" stroke="#333" stroke-width="2"/>
+<text x="155" y="230" text-anchor="middle" font-weight="800" font-size="26">가속 페달</text>
+<g font-size="20"><text x="60" y="280">5V 선</text><text x="60" y="320">신호 선</text><text x="60" y="360">GND 선</text></g>
+<!-- arduino -->
+<rect x="560" y="160" width="300" height="420" rx="16" fill="#dbeafe" stroke="#333" stroke-width="2"/>
+<text x="710" y="205" text-anchor="middle" font-weight="800" font-size="26">아두이노 레오나르도</text>
+<g font-size="21" font-weight="700"><text x="580" y="282">5V</text><text x="580" y="322">A0</text><text x="580" y="362">GND</text><text x="790" y="482">D3</text><text x="770" y="552">GND</text></g>
+<g stroke-width="5" fill="none"><path d="M270,275 H575" stroke="#dc2626"/><path d="M270,315 H575" stroke="#16a34a"/><path d="M270,355 H575" stroke="#111"/></g>
+<!-- RC -->
+<path d="M860,475 H930" stroke="#2563eb" stroke-width="5"/>
+<rect x="930" y="460" width="90" height="30" fill="#fff" stroke="#333" stroke-width="3"/><text x="975" y="445" text-anchor="middle" font-size="19" font-weight="700">4.7kΩ</text>
+<path d="M1020,475 H1180" stroke="#2563eb" stroke-width="5"/>
+<circle cx="1100" cy="475" r="9" fill="#111"/><text x="1060" y="440" font-size="19" font-weight="700">신호점</text>
+<!-- cap -->
+<path d="M1100,475 V600" stroke="#111" stroke-width="4"/>
+<line x1="1070" y1="600" x2="1130" y2="600" stroke="#111" stroke-width="6"/><line x1="1070" y1="616" x2="1130" y2="616" stroke="#111" stroke-width="6"/>
+<path d="M1100,616 V760" stroke="#111" stroke-width="4"/>
+<text x="1115" y="665" font-size="19" font-weight="700">축전기 10µF</text><text x="1115" y="691" font-size="17" fill="#555">긴 다리(+)가 위</text>
+<!-- pulldown -->
+<path d="M1100,520 H1000 V560" stroke="#111" stroke-width="4" fill="none"/>
+<rect x="985" y="560" width="30" height="120" fill="#fff" stroke="#333" stroke-width="3"/>
+<text x="870" y="610" font-size="19" font-weight="700">10kΩ ×3</text><text x="860" y="636" font-size="17" fill="#555">(일렬 = 30kΩ)</text>
+<path d="M1000,680 V760" stroke="#111" stroke-width="4"/>
+<!-- GND bus -->
+<path d="M800,545 V760 H1500" stroke="#111" stroke-width="5" fill="none"/>
+<text x="830" y="795" font-size="19" font-weight="700">GND 끼리 모두 연결</text>
+<!-- controller -->
+<rect x="1190" y="380" width="380" height="220" rx="16" fill="#fee2e2" stroke="#333" stroke-width="2"/>
+<text x="1380" y="425" text-anchor="middle" font-weight="800" font-size="25">키트 컨트롤러</text>
+<text x="1380" y="455" text-anchor="middle" font-size="18">(원래 페달이 꽂히던 자리)</text>
+<g font-size="20"><text x="1210" y="482" font-weight="700">신호 ← 신호점</text><text x="1210" y="520">5V 선: 연결 안 함 (테이프)</text><text x="1210" y="560" font-weight="700">GND ← GND</text></g>
+<path d="M1180,475 H1205" stroke="#2563eb" stroke-width="5" marker-end="url(#k)"/>
+<path d="M1500,760 V600" stroke="#111" stroke-width="5"/>
+<text x="1210" y="590" font-size="17" fill="#555">모터·배터리 쪽 연결은 그대로</text>
+
+<!-- notes -->
+<rect x="30" y="830" width="1580" height="160" rx="14" fill="#fff7ed" stroke="#fdba74"/>
+<text x="50" y="868" font-weight="800">순서</text>
+<text x="50" y="900" font-size="20">1. 먼저 원래대로(페달 → 컨트롤러) 연결한 채 페달 신호 전압을 잼: 뗌·반·끝까지. 0~4.3V 안이어야 이 회로로 됨 (넘으면 알려줘)</text>
+<text x="50" y="932" font-size="20">2. 위 그림대로 바꾸고, 시리얼 창의 pedal 값(뗌·끝까지)을 PEDAL_MIN / PEDAL_MAX 에 적어 다시 올림 → 컨트롤러가 페달과 같은 전압을 받음</text>
+<text x="50" y="964" font-size="20">3. 중립에서 시동 → 아이들링 세기 IDLE, 오르는 시간 RISE 를 맞춤. 컨트롤러 5V 와 아두이노 5V 는 절대 서로 잇지 않기</text>
+</svg></body></html>
