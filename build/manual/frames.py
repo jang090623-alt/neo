@@ -267,4 +267,19 @@ F(33, '지금은 두 판이 딱 붙어 있음. <b>M3 나사 3개</b>를 번갈�
 F(33, '두 판을 양쪽으로 벌리기. <b>6.6mm</b> 틈이 생김', base33, ['fx_a_op', 'fx_b_op'] + b33('ls'), view=(1, .35, .5), at=(C, H, zc + 2), half=56, labels=[('나사는 빼지 않기', (C + x, H + y, zc + 16), 'r')], dims=[((C + 38, H - 24, zc - G2), (C + 38, H - 24, zc + G2), '6.6mm')])
 F(33, '새로 뽑은 <b>조각 3개</b>를 바깥에서 밀어 넣기. <b>홈이 축 쪽</b>, 홈에 나사가 들어감', base33 + ['fx_b_op'] + b33('ls'), [(f'fx_p{k}', (24 * math.cos(math.radians(30 + 120 * k)), 24 * math.sin(math.radians(30 + 120 * k)), 0)) for k in range(3)], view=(.45, .4, 1), at=(C, H, zc), half=72, labels=[('홈이 축 쪽', (C + x * 1.75, H + y * 1.75, zc + 3), 'g'), ('앞판은 안 그렸음', (C + 40, H - 58, zc), 'n')], arrows=[((C + 74, H + 60, zc + 3), (C + 56, H + 44, zc + 3))])
 F(33, '나사 3개를 번갈아 다시 조이기. 가운데에 <b>포크가 들어갈 홈</b>이 생김', base33, ['fx_a_op', 'fx_b_op'] + [f'fx_p{k}' for k in range(3)] + b33('ls'), view=(1, .35, .5), at=(C, H, zc + 2), half=56, labels=[('포크 자리', (C + 37, H + 4, zc), 'g')], dims=[((C + 40, H - 30, zc - 12.5), (C + 40, H - 30, zc + 12.5), '25mm')])
+# ================= 34: 나사를 못 풀 때, 톱으로 가른 뒤 에폭시 =================
+half_a = tx.sleeve_half() - boxm(-90, 90, -90, 90, -1, .5); half_b = (tx.sleeve_half() - boxm(-90, 90, -90, 90, -1, .5)).rotate([180, 0, 0])
+G4 = G2 - .5
+for nm, g in (('cl', 0), ('op', G4)):
+    put(f'fy_a_{nm}', half_a.translate([C, H, zc + g])); put(f'fy_b_{nm}', half_b.rotate([0, 0, 60 if nm == 'op' else 0]).translate([C, H, zc - g]))
+stub = sum((tx.along_x(cyl(.01, .01, 0)) for _ in range(0)), cyl(1.5, 9, -9).translate([*BR(0), 0]) + cyl(1.5, 9, -9).translate([*BR(1), 0]) + cyl(1.5, 9, -9).translate([*BR(2), 0]))
+put('b34stub', stub.translate([C, H, zc - G4 - .5])); put('b34stub2', stub.rotate([0, 0, 60]).translate([C, H, zc - .3]))
+blade = boxm(C - 125, C + 125, H + 33, H + 45, zc - .5, zc + .5) + boxm(C - 125, C - 119, H + 33, H + 105, zc - 4, zc + 4) + boxm(C + 119, C + 125, H + 33, H + 105, zc - 4, zc + 4) + boxm(C - 125, C + 125, H + 99, H + 107, zc - 4, zc + 4)
+put('b34saw', blade.translate([0, 9, 0]))
+for k in range(3):
+    c_ = tx.cyl(33, 7.4, -.4) - tx.cyl(26, 9, -1); put(f'ep_34_{k}', ((c_ ^ ring_pad.pad().rotate([0, 0, 0]).scale([1, 1, 1.13]).translate([0, 0, -.4]))).rotate([0, 0, 30 + 120 * k]).translate([C, H, zc - G2]))
+F(34, '레일 봉을 빼고, 두 판이 붙은 <b>가운데 선</b>을 쇠톱으로 자르기. 나사까지 잘림', base33, ['fy_a_cl', 'fy_b_cl', 'b34saw'], view=(.55, .5, 1), at=(C, H + 28, zc), half=100, labels=[('쇠톱', (C - 60, H + 48, zc)), ('두 판이 붙은 선', (C + 38, H + 22, zc), 'g'), ('앞쪽 기어는 안 그렸음', (C + 50, H - 60, zc), 'n')])
+F(34, '깊이 <b>22mm</b>에서 멈추기. 축을 돌려 가며 <b>나사 3곳</b>에서 반복', base33 + ['fy_b_cl'], ['b34stub2', ('b34saw', (0, -20, 0))], view=(0, .02, 1), up='y', at=(C, H + 4, zc), half=52, labels=[('나사', (C + x, H - y, zc), 'g'), ('나사', (C - x, H - y, zc), 'g'), ('허브는 자르면 안 됨', (C - 10, H + 12, zc + 20), 'r')], dims=[((C - 48, H + 44, zc), (C - 48, H + 22, zc), '22mm')])
+F(34, '두 판을 벌리고 <b>조각 3개</b>를 밀어 넣기. 조각 <b>양쪽 면 가운데</b>에 에폭시', base33 + ['fy_b_op', 'b34stub'], [x_ for k in range(3) for x_ in ((f'fx_p{k}', (24 * math.cos(math.radians(30 + 120 * k)), 24 * math.sin(math.radians(30 + 120 * k)), 0)), (f'ep_34_{k}', (24 * math.cos(math.radians(30 + 120 * k)), 24 * math.sin(math.radians(30 + 120 * k)), 0)))], view=(.45, .4, 1), at=(C, H, zc), half=72, labels=[('에폭시', (C + 46, H + 27, zc + 4), 'g'), ('허브에 묻으면 안 됨', (C - 12, H + 8, zc + 20), 'r')], arrows=[((C + 74, H + 60, zc + 3), (C + 56, H + 44, zc + 3))])
+F(34, '두 판을 <b>5분 꾹</b> 누르고 1시간 두기. 허브 위에서 <b>앞뒤로 밀리면</b> 성공', base33, ['fy_a_op', 'fy_b_op'] + [f'fx_p{k}' for k in range(3)], view=(1, .35, .5), at=(C, H, zc + 2), half=56, labels=[('포크 자리', (C + 37, H + 4, zc), 'g')], dims=[((C + 40, H - 30, zc - 12), (C + 40, H - 30, zc + 12), '약 24mm')])
 json.dump(FR, open(os.path.join(HERE, 'web', 'frames.json'), 'w')); print(len(FR), 'steps', sum(map(len, FR.values())), 'frames', len(done), 'parts')

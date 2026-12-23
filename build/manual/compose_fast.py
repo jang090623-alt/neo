@@ -153,6 +153,6 @@ def pho():
 for f, css, body in (('manual_laptop', LCSS, lap()), ('manual_fast', PCSS, pho())):
     open(os.path.join(HERE, f + '.html'), 'w').write(f'<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>학술제 변속기 설명서</title><style>{css}</style></head><body>{body}</body></html>'); print(f, body.count('class="pg"'), 'pages')
 
-if '33' in FR:                                                                  # 슬리브 고치기 한 장짜리 (sleeve_fix.html)
-    cells = ''.join(f'<div class="cell" style="width:147mm">{fig(33, i, 34)}<div class="cap"><i style="background:{RED}">{i+1}</i><span>{f["cap"]}</span></div></div>' for i, f in enumerate(FR['33']))
-    open(os.path.join(HERE, 'sleeve_fix.html'), 'w').write(f'<!doctype html><meta charset="utf-8"><style>{LCSS}.pg{{height:258mm}}.row{{flex-wrap:wrap}}</style><div class="pg"><div class="hd"><h1 style="color:{RED}">슬리브 고치기 (기어는 안 빼도 됨. 슬리브 3개 모두)</h1></div><div class="row">{cells}</div></div>')
+for k, name, t in ((33, 'sleeve_fix', '슬리브 고치기 (기어는 안 빼도 됨. 슬리브 3개 모두)'), (34, 'sleeve_cut', '나사를 못 풀 때: 톱으로 가르고 에폭시로 붙이기 (슬리브 3개 모두)')):   # 한 장짜리
+    cells = ''.join(f'<div class="cell" style="width:147mm">{fig(k, i, 34)}<div class="cap"><i style="background:{RED}">{i+1}</i><span>{f["cap"]}</span></div></div>' for i, f in enumerate(FR[str(k)]))
+    open(os.path.join(HERE, name + '.html'), 'w').write(f'<!doctype html><meta charset="utf-8"><style>{LCSS}.pg{{height:258mm}}.row{{flex-wrap:wrap}}</style><div class="pg"><div class="hd"><h1 style="color:{RED}">{t}</h1></div><div class="row">{cells}</div></div>')
