@@ -250,4 +250,21 @@ mt = ['m_body', 'm_bracket', 'm_shaft', 'm_sprocket']; b25 = [n for n in done if
 F(32, '모터를 받침 <b>뒤쪽</b>에 올리고 M6×25 네 개를 <b>헐겁게</b>', al, mv(mt, (0, 0, -30)) + [(b, (0, 30, -30)) for b in b25], view=(-1, .8, -.6), at=(0, 70, -160), half=170, labels=[('M6×25 네 개', (-64, 60, zf - 87)), ('모터', (-45, 140, -300)), ('클러치', (-40, H + 35, -100))])
 F(32, '앞으로 밀어 <b>스프로킷 이 사이에 핀 6개</b>가 들어가게', al, mv(mt, (0, 0, -14)), view=(-1, .45, -.25), at=(0, H, -132), half=52, labels=[('핀 6개', (-16, H + 12, -128)), ('스프로킷', (-14, H, -144))], arrows=[((-30, H + 48, -160), (-30, H + 48, -130))])
 F(32, '끝까지 밀고 조이기. 볼트 끝과 앞판 사이 <b>4mm 틈</b>', al, mt + b25, view=(-1, .12, 0), at=(0, H, -125), half=56, labels=[('다 조이기', (-73, 30, zf - 40)), ('앞판', (-50, H, -100))], dims=[((-37, H + 37, -112), (-37, H + 37, -108), '4mm')])
+# ================= 33: 링 없이 조립된 슬리브 고치기 (설명서에는 안 들어감) =================
+import ring_pad
+zc = tx.SLEEVE_Z['34']; G2 = tx.GROOVE_W / 2; BR = lambda k: (tx.BOLT_R * math.cos(math.radians(30 + 120 * k)), tx.BOLT_R * math.sin(math.radians(30 + 120 * k)))
+for nm, g in (('cl', 0), ('op', G2)):
+    put(f'fx_a_{nm}', tx.sleeve_half().translate([C, H, zc + g])); put(f'fx_b_{nm}', tx.sleeve_half().rotate([180, 0, 0]).rotate([0, 0, 60]).translate([C, H, zc - g]))
+for k in range(3):
+    x, y = BR(k); put(f'fx_p{k}', ring_pad.pad().rotate([0, 0, 30 + 120 * k]).translate([C, H, zc - G2]))
+    for nm, zh in (('cl', zc + tx.SLV_HALF - 4), ('ls', zc + G2 + tx.SLV_HALF - 4)): bolt(f'b33{nm}{k}', 3, 20, (C + x, H + y, zh), 'z', -1)
+key = (ext(hexagon(2.5), 18, 0) + ext(hexagon(2.5), 56, 0).rotate([-90, 0, 0]).translate([0, 0, 17])); x, y = BR(0); put('b33key', key.translate([C + x, H + y, zc + tx.SLV_HALF - 2.5]))
+g33 = [n for n in P if n.startswith('gout_3')] + ['hub_34', 'shaft_out']; g33 = [n for n in g33 if n in done]; fv = dict(view=(1, .55, .95), at=(C, H, zc + 2), half=62)
+b33 = lambda nm: [f'b33{nm}{k}' for k in range(3)]
+gb = [n for n in P if n.startswith('gout_') and P[n].bounding_box()[5] < zc and P[n].bounding_box()[5] > zc - 30]
+base33 = gb + ['hub_34', 'shaft_out']
+F(33, '지금은 두 판이 딱 붙어 있음. <b>M3 나사 3개</b>를 번갈아 조금씩, 모두 <b>13바퀴</b> 풀기', base33 + ['fx_a_cl', 'fx_b_cl'], b33('cl') + ['b33key'], **fv, labels=[('2.5mm 육각렌치', (C + x, H + y + 40, zc + 24)), ('틈이 없음', (C + 44, H, zc), 'r'), ('앞쪽 기어는 안 그렸음', (C, H - 60, zc + 20), 'n')])
+F(33, '두 판을 양쪽으로 벌리기. <b>6.6mm</b> 틈이 생김', base33, ['fx_a_op', 'fx_b_op'] + b33('ls'), view=(1, .35, .5), at=(C, H, zc + 2), half=56, labels=[('나사는 빼지 않기', (C + x, H + y, zc + 16), 'r')], dims=[((C + 38, H - 24, zc - G2), (C + 38, H - 24, zc + G2), '6.6mm')])
+F(33, '새로 뽑은 <b>조각 3개</b>를 바깥에서 밀어 넣기. <b>홈이 축 쪽</b>, 홈에 나사가 들어감', base33 + ['fx_b_op'] + b33('ls'), [(f'fx_p{k}', (24 * math.cos(math.radians(30 + 120 * k)), 24 * math.sin(math.radians(30 + 120 * k)), 0)) for k in range(3)], view=(.45, .4, 1), at=(C, H, zc), half=72, labels=[('홈이 축 쪽', (C + x * 1.75, H + y * 1.75, zc + 3), 'g'), ('앞판은 안 그렸음', (C + 40, H - 58, zc), 'n')], arrows=[((C + 74, H + 60, zc + 3), (C + 56, H + 44, zc + 3))])
+F(33, '나사 3개를 번갈아 다시 조이기. 가운데에 <b>포크가 들어갈 홈</b>이 생김', base33, ['fx_a_op', 'fx_b_op'] + [f'fx_p{k}' for k in range(3)] + b33('ls'), view=(1, .35, .5), at=(C, H, zc + 2), half=56, labels=[('포크 자리', (C + 37, H + 4, zc), 'g')], dims=[((C + 40, H - 30, zc - 12.5), (C + 40, H - 30, zc + 12.5), '25mm')])
 json.dump(FR, open(os.path.join(HERE, 'web', 'frames.json'), 'w')); print(len(FR), 'steps', sum(map(len, FR.values())), 'frames', len(done), 'parts')

@@ -152,3 +152,7 @@ def pho():
       + st(T2A) + ppage('모터 배선', wiring() + WIRE, C2) + ppage('모터만 따로 시험', MTEST + MSTOP, C2) + st(T2B) + ppage('모터로 시운전', RUN + RULE, C2) + ppage('안 될 때', FIX) + ppage('전시 날', SHOW + BRING))
 for f, css, body in (('manual_laptop', LCSS, lap()), ('manual_fast', PCSS, pho())):
     open(os.path.join(HERE, f + '.html'), 'w').write(f'<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>학술제 변속기 설명서</title><style>{css}</style></head><body>{body}</body></html>'); print(f, body.count('class="pg"'), 'pages')
+
+if '33' in FR:                                                                  # 슬리브 고치기 한 장짜리 (sleeve_fix.html)
+    cells = ''.join(f'<div class="cell" style="width:147mm">{fig(33, i, 34)}<div class="cap"><i style="background:{RED}">{i+1}</i><span>{f["cap"]}</span></div></div>' for i, f in enumerate(FR['33']))
+    open(os.path.join(HERE, 'sleeve_fix.html'), 'w').write(f'<!doctype html><meta charset="utf-8"><style>{LCSS}.pg{{height:258mm}}.row{{flex-wrap:wrap}}</style><div class="pg"><div class="hd"><h1 style="color:{RED}">슬리브 고치기 (기어는 안 빼도 됨. 슬리브 3개 모두)</h1></div><div class="row">{cells}</div></div>')
